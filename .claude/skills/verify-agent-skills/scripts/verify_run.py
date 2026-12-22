@@ -26,7 +26,22 @@ import tempfile
 import time
 import uuid
 
-SOURCE = Path(__file__).resolve().parents[4]
+def find_source() -> Path:
+    """Locate the agent-skills checkout: env override, the repo holding this skill, or the cwd's git root."""
+    candidates = []
+    if os.environ.get("AGENT_SKILLS_REPO"):
+        candidates.append(Path(os.environ["AGENT_SKILLS_REPO"]).expanduser())
+    candidates.append(Path(__file__).resolve().parents[4])
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if top.returncode == 0:
+        candidates.append(Path(top.stdout.strip()))
+    for candidate in candidates:
+        if (candidate / "scripts" / "skill_release.py").is_file():
+            return candidate.resolve()
+    sys.exit("agent-skills checkout not found: run from inside it (e.g. cd ~/agent-skills) or set AGENT_SKILLS_REPO")
+
+
+SOURCE = find_source()
 STATE = Path.home() / ".local" / "state" / "verify-agent-skills"
 LIVE_POINTERS = (
     SOURCE.parent / "agent-skills-runtime" / "active.json",

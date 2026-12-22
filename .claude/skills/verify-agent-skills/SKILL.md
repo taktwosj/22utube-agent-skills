@@ -15,6 +15,8 @@ Shell variables do not survive between tool calls. Set both at the start of each
 V="$PWD/.claude/skills/verify-agent-skills/scripts/verify_run.py"; RUN=<id printed by launch>
 ```
 
+Run from inside the checkout (`cd ~/agent-skills`). If this skill came from the shared skill sync rather than the repo, point `V` at the synced copy instead, e.g. `~/.claude/skills/verify-agent-skills/scripts/verify_run.py`; the helper finds the repo from the current folder or `AGENT_SKILLS_REPO`.
+
 ## Launch
 
 ```bash
